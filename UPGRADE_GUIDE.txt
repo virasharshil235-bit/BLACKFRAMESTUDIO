@@ -1,0 +1,33 @@
+BLACKFRAME STUDIO - FULL UI, SESSION & SYNC UPGRADE GUIDE
+==========================================================
+
+Extract this ZIP directly into C:\xampp\htdocs\blackframe_studio\ (overwrite when asked).
+
+WHAT THIS UPGRADE FIXES:
+1. Proper Guest vs. Logged-In Session Flow:
+   - Removes the hardcoded "Valued Client" session bug.
+   - Guests only see: Home, Our Work, Services, Team, Pricing, Contact, Start Project, Login / Register.
+   - Clicking "Start Project" or "Purchase Plan" while logged out redirects to Login/Register and then straight into start-project.php.
+   - Once logged in, the navbar automatically switches to show "Your Videos", "Start Project", "Profile Management", and "Logout".
+
+2. Missing Pages Added:
+   - userpanel.blackframe/start-project.php  (Book projects & purchase pricing plans)
+   - userpanel.blackframe/profile.php        (Update client profile, phone, company & password)
+   - userpanel.blackframe/logout.php         (Clean session logout)
+   - userpanel.blackframe/includes/navbar.php & footer.php
+
+3. Full Two-Way Interconnection Between Panels:
+   - Client Registration (login.php) & Project Booking (start-project.php) automatically write to `users`, `client_projects`, `admin_client_records`, and `notifications`.
+   - Include `require_once __DIR__ . '/sync_clients_helper.php';` at the top of `isro/clients.php` so all registered clients appear in the Admin Panel immediately.
+
+4. Bulletproof Image & Thumbnail Fix (Both Panels):
+   - `config/db.php` now includes `bf_media_url($path)` which automatically finds uploaded images across `isro/uploads/`, `isro/uploads/portfolio/`, and `userpanel.blackframe/uploads/`, and shows a clean studio placeholder instead of a broken image icon if a file is missing.
+
+QUICK 4-STEP HOOKUP IN YOUR EXISTING PAGES:
+1. Remove hardcoded `$_SESSION['user_name'] = 'Valued Client';` lines at the top of `index.php`, `work.php`, `services.php`, `team.php`, `pricing.php`, `contact.php`, and `video.php`.
+2. At the very top of `userpanel.blackframe/video.php` (right after `require_once __DIR__ . '/../config/db.php';`), add:
+     bf_require_client_login('video.php');
+3. Replace the old `<nav>...</nav>` header in `index.php`, `work.php`, `services.php`, `team.php`, `pricing.php`, `contact.php`, and `video.php` with:
+     <?php include __DIR__ . '/includes/navbar.php'; ?>
+4. Anywhere an image/thumbnail is displayed (in `work.php`, `services.php`, `team.php`, `index.php`, or `isro/portfolio.php` & `isro/services.php`), use:
+     src="<?= bf_media_url($row['thumbnail']) ?>"   (or $row['image'])

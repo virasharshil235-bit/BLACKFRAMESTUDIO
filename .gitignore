@@ -1,0 +1,15 @@
+# Logs & Temp files
+*.log
+temp/
+tmp/
+
+# OS metadata
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# IDE & Editor settings
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
